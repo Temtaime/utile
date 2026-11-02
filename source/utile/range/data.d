@@ -4,7 +4,7 @@ struct DataRange
 {
 	this(ulong a, ulong b)
 	{
-		assert(b > a);
+		assert(a < b);
 
 		start = a;
 		end = b;

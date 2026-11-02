@@ -14,26 +14,26 @@ struct Transaction
 {
 	this(Db db)
 	{
-		_db = db;
-		_db.begin;
+		_tr_db = db;
+		_tr_db.begin;
 	}
 
 	~this()
 	{
-		if (_db)
+		if (_tr_db)
 		{
-			_db.rollback;
+			_tr_db.rollback;
 		}
 	}
 
 	void commit()
 	{
-		_db.end;
-		_db = null;
+		_tr_db.end;
+		_tr_db = null;
 	}
 
 private:
-	Db _db;
+	Db _tr_db;
 }
 
 package:

@@ -25,6 +25,8 @@ final class SQLite : Db
 		pragma_(ForeignKeys.on);
 		pragma_(TempStore.memory);
 		pragma_(Synchronous.normal);
+
+		busyTimeout = 5.seconds;
 	}
 
 	~this()

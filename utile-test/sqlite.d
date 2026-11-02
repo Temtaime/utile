@@ -14,7 +14,7 @@ unittest
 
 	db.pragma_(JournalMode.memory);
 	db.pragma_(AutoVacuum.none);
-	db.busyTimeout(1.msecs);
+	db.busyTimeout = 1.msecs;
 	db.vacuum;
 }
 

@@ -80,7 +80,7 @@ mixin template Pragma()
 		pragma_(`auto_vacuum`, value);
 	}
 
-	void busyTimeout(Duration timeout)
+	@property void busyTimeout(Duration timeout)
 	{
 		sqlite3_busy_timeout(_db, cast(uint)timeout.total!`msecs`) == SQLITE_OK || error;
 	}
