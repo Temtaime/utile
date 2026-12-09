@@ -60,3 +60,15 @@ then
 fi
 
 do_cmake $NAME $NAME -D USE_LIBIDN2=OFF
+
+TARGETS=$(sed -n 's/^+ *\.target = "\([A-Za-z_][A-Za-z0-9_]*\)".*/\1/p' $NAME/patches/curl.patch)
+[[ $TARGETS ]] || { echo "no browser profiles found" >&2; exit 1; }
+
+{
+	printf 'module utile.curl.browsers;\n\nenum Browser : string\n{\n'
+	while IFS= read -r TARGET
+	do
+		printf '\t%s = `%s`,\n' "$TARGET" "$TARGET"
+	done <<< "$TARGETS"
+	printf '}\n'
+} > ../../utile-curl/utile/curl/browsers.d

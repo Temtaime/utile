@@ -18,7 +18,7 @@ final class Job : JobBase
 
 	void impersonate(Browser b, bool impersonateHeaders)
 	{
-		auto c = curl_easy_impersonate(_handle, b.to!string.toStringz, impersonateHeaders);
+		auto c = curl_easy_impersonate(_handle, b.ptr, impersonateHeaders);
 		checkError(null, c, `impersonate`);
 	}
 
