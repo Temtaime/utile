@@ -1,0 +1,123 @@
+--- a/CMakeLists.txt	2026-10-20 11:04:07.000000000 +0200
++++ b/CMakeLists.txt	2026-10-24 22:58:12.130860900 +0200
+@@ -170,13 +170,32 @@
+   set(${patch_changed_var} "${_patch_changed}" PARENT_SCOPE)
+ endfunction()
+
+-set(_toolchain_cmake_args)
++set(_toolchain_cmake_args
++  -DCMAKE_TRY_COMPILE_CONFIGURATION=Release
++  -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
++)
++
+ if(CMAKE_C_COMPILER)
+   list(APPEND _toolchain_cmake_args "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}")
+ endif()
+ if(CMAKE_CXX_COMPILER)
+   list(APPEND _toolchain_cmake_args "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}")
+ endif()
++if(CMAKE_C_FLAGS_RELEASE)
++  list(APPEND _toolchain_cmake_args "-DCMAKE_C_FLAGS_RELEASE=${CMAKE_C_FLAGS_RELEASE}")
++endif()
++if(CMAKE_CXX_FLAGS_RELEASE)
++  list(APPEND _toolchain_cmake_args "-DCMAKE_CXX_FLAGS_RELEASE=${CMAKE_CXX_FLAGS_RELEASE}")
++endif()
++if(CMAKE_ASM_FLAGS_RELEASE)
++  list(APPEND _toolchain_cmake_args "-DCMAKE_ASM_FLAGS_RELEASE=${CMAKE_ASM_FLAGS_RELEASE}")
++endif()
++if(CMAKE_EXE_LINKER_FLAGS)
++  list(APPEND _toolchain_cmake_args "-DCMAKE_EXE_LINKER_FLAGS=${CMAKE_EXE_LINKER_FLAGS}")
++endif()
++if(CMAKE_SHARED_LINKER_FLAGS)
++  list(APPEND _toolchain_cmake_args "-DCMAKE_SHARED_LINKER_FLAGS=${CMAKE_SHARED_LINKER_FLAGS}")
++endif()
+ if(CMAKE_CROSSCOMPILING AND CMAKE_SYSTEM_NAME)
+   list(APPEND _toolchain_cmake_args "-DCMAKE_SYSTEM_NAME=${CMAKE_SYSTEM_NAME}")
+ endif()
+@@ -347,7 +366,8 @@
+   URL_HASH "${BORINGSSL_URL_HASH}"
+   SOURCE_DIR "${DEPS_SRC_DIR}/boringssl"
+   BINARY_DIR "${DEPS_BUILD_DIR}/boringssl"
+-  PATCH_COMMAND ${PATCH_EXE} -p1 -i "${_boringssl_patch_file}"
++  PATCH_COMMAND ${PATCH_EXE} -p1 -i "${_boringssl_patch_file}"
++    COMMAND ${PATCH_EXE} -p1 -i "${CMAKE_SOURCE_DIR}/../../fixes/boringssl.patch"
+   CMAKE_ARGS ${_boringssl_cmake_args}
+   BUILD_COMMAND ${CMAKE_COMMAND} --build <BINARY_DIR> --config Release --target ssl crypto --parallel ${SUBJOBS}
+   INSTALL_COMMAND ${CMAKE_COMMAND} --build <BINARY_DIR> --config Release --target install --parallel ${SUBJOBS}
+@@ -356,7 +376,7 @@
+ ExternalProject_Get_Property(boringssl source_dir binary_dir)
+ set(BORINGSSL_SRC_DIR "${source_dir}")
+ set(BORINGSSL_BIN_DIR "${binary_dir}")
+-if(MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
++if(WIN32 OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
+     OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
+   set(BORINGSSL_SSL_LIB "${DEPS_INSTALL_DIR}/lib/ssl.lib")
+   set(BORINGSSL_CRYPTO_LIB "${DEPS_INSTALL_DIR}/lib/crypto.lib")
+@@ -507,10 +527,10 @@
+
+ # Single curl build mode: produce shared+static libcurl and static curl binary.
+ set(_curl_build_flags
+-  -DBUILD_SHARED_LIBS=ON
++  -DBUILD_SHARED_LIBS=OFF
+   -DBUILD_STATIC_LIBS=ON
+   -DBUILD_STATIC_CURL=ON
+-  -DBUILD_CURL_EXE=ON
++  -DBUILD_CURL_EXE=OFF
+ )
+
+ set(_curl_ca_flags)
+@@ -542,7 +562,7 @@
+   list(APPEND _curl_deps libidn2)
+ endif()
+
+-if(MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
++if(WIN32 OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
+     OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
+   set(_curl_zlib_library "${DEPS_INSTALL_DIR}/lib/libzs.lib")
+   set(_curl_zstd_library "${DEPS_INSTALL_DIR}/lib/zstd_static.lib")
+@@ -557,7 +577,7 @@
+ set(_curl_staged_dependency_args
+   "-DCMAKE_PREFIX_PATH=${DEPS_INSTALL_DIR}"
+ )
+-if(NOT (MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
++if(NOT (WIN32 OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
+       OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")))
+   set(_curl_c_flags "${CMAKE_C_FLAGS}")
+   set(_curl_cxx_flags "${CMAKE_CXX_FLAGS}")
+@@ -599,23 +619,11 @@
+ if(WIN32)
+   list(APPEND _curl_platform_flags -DENABLE_UNICODE=ON -DCURL_CA_NATIVE=ON)
+ endif()
+-if(MSVC OR (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"
+-    OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
+-  set(_curl_platform_c_flags "${CMAKE_C_FLAGS}")
+-  string(APPEND _curl_platform_c_flags " /DNGHTTP2_STATICLIB=1 /DNGTCP2_STATICLIB=1 /DNGHTTP3_STATICLIB=1 /Dstrtok_r=strtok_s")
+-  list(APPEND _curl_platform_flags "-DCMAKE_C_FLAGS=${_curl_platform_c_flags}")
+-  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+-    list(APPEND _curl_platform_flags "-Dssize_t=__int64")
+-  else()
+-    list(APPEND _curl_platform_flags "-Dssize_t=long")
+-  endif()
+-elseif(MINGW)
++
+   set(_curl_platform_c_flags "${CMAKE_C_FLAGS}")
+   string(APPEND _curl_platform_c_flags " -DNGHTTP2_STATICLIB=1 -DNGTCP2_STATICLIB=1 -DNGHTTP3_STATICLIB=1")
+   list(APPEND _curl_platform_flags "-DCMAKE_C_FLAGS=${_curl_platform_c_flags}")
+-elseif(APPLE)
+-  list(APPEND _curl_platform_flags -DUSE_APPLE_SECTRUST=ON)
+-endif()
++
+ if(CMAKE_MSVC_RUNTIME_LIBRARY)
+   list(APPEND _curl_platform_flags "-DCMAKE_MSVC_RUNTIME_LIBRARY=${CMAKE_MSVC_RUNTIME_LIBRARY}")
+ endif()
+@@ -625,8 +633,8 @@
+   list(APPEND _curl_openssl_flags
+     -DOPENSSL_ROOT_DIR=${DEPS_INSTALL_DIR}
+     -DOPENSSL_INCLUDE_DIR=${BORINGSSL_INCLUDE_DIR}
+-    -DOPENSSL_SSL_LIBRARY=${BORINGSSL_SSL_LIB}
+-    -DOPENSSL_CRYPTO_LIBRARY=${BORINGSSL_CRYPTO_LIB}
++    -DSSL_EAY=${BORINGSSL_SSL_LIB}
++    -DLIB_EAY=${BORINGSSL_CRYPTO_LIB}
+     -DOPENSSL_USE_STATIC_LIBS=ON
+     -DHAVE_BORINGSSL=1
+     -DHAVE_AWSLC=0

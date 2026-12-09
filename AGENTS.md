@@ -40,6 +40,11 @@ These rules incorporate `.github/copilot-instructions.md` and apply to all sourc
 - `utile-tun/`: `utile.tun`, a TUN device abstraction with Linux and system-level implementations. It uses root networking for IP and MTU helpers.
 - `utile-test/`: Dub test subpackage covering root and optional package functionality.
 - `deps/`: scripts, headers, sources, and prebuilt libraries for native dependencies. `3rd-party/` contains vendored dependency repositories.
+- `deps/sources/`: local dependency source trees; `deps/include/` and `deps/lib/` contain shared headers and platform-specific libraries. The SQLite script downloads its source archive when needed.
+- `deps/import_c/`: ImportC modules for the curl, SQLite, miniz, MicroHTTPD, and TUN subpackages.
+- `deps/build.sh` clears local source directories and runs the dependency build scripts.
+- `deps/build_miniz.sh` downloads the miniz release amalgamation and builds it with `deps/compiler`; the `utile:zip` package uses the resulting shared header and libraries.
+- `deps/build_microhttpd.sh` builds MicroHTTPD for Windows x86-64 and Linux x86-64/ARM64 using `configure` and `make`.
 
 ## Package relationships
 

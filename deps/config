@@ -1,0 +1,7 @@
+LIB_DIR=../lib
+TO_BUILD="WIN_x86_64 LINUX_x86_64 LINUX_aarch64"
+
+#BUILD_TEMP_DIR=b
+
+cd sources
+INCLUDE_DIR=$(realpath ../include)

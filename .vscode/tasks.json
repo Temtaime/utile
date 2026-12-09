@@ -4,7 +4,7 @@
 		{
 			"label": "Run All Tests",
 			"type": "shell",
-			"command": "dub test :test",
+			"command": "dub test :test -f",
 			"problemMatcher": [
 				"$dmd"
 			],
@@ -16,7 +16,7 @@
 		{
 			"label": "Build wasm",
 			"type": "shell",
-			"command": "dub build -a wasm32-unknown-emscripten --compiler=ldc2 :test",
+			"command": "dub build -a wasm32-unknown-emscripten --compiler=ldc2 :test -f",
 			"problemMatcher": [
 				"$dmd"
 			]

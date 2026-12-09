@@ -5,3 +5,5 @@
 /utile*.lib
 
 .obsidian/
+
+/deps/sources/

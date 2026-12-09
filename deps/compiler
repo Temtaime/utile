@@ -1,61 +1,274 @@
-NAME=${0##*/}
-NAME=${NAME%.*}
+###
+source config
 
-CLANG=20
+### options
 
-DST=$PWD/generated/$NAME
-mkdir -p $DST
-
-if [ -d /c/windows ]
+if [[ -v OPT_SPEED ]]
 then
-	IS_WIN=1
-	DST_LIB=$DST/$NAME.lib
+	OPT_LEVEL="-O3 -ffast-math"
 else
-	IS_WIN=0
-
-	apk update
-	apk add jq ldc dub libc++-static git ninja cmake make patch linux-headers autoconf automake pkgconfig libtool \
-		clang$CLANG llvm lld libc-dev libc++-dev \
-		llvm-libunwind llvm-libunwind-static xz-libs xz-dev xz-static \
-		ca-certificates curl bash \
-		python3 python3-dev \
-		go bzip2 xz unzip
-
-	SUFFIX=$(uname -m)
-	DST_LIB=$DST/lib${NAME}_$SUFFIX.a
-
-	export CC=clang-$CLANG
-	export CXX=clang++-$CLANG
+	OPT_LEVEL="-Oz"
 fi
 
-BASE_FLAGS="-fno-stack-protector -fomit-frame-pointer -O3 -w -DNDEBUG"
+### platform settings
 
-if [ $IS_WIN -ne 0 ] || [ $SUFFIX == x86_64 ]
-then
-	ARCH_FLAGS="-march=x86-64-v2 -m64"
-else
-	ARCH_FLAGS="-mcpu=cortex-a53+crypto+crc"
-fi
+CLANG_VER=22
+LINUX_SYSROOT="F:/workshop/tools/compiler/musl"
 
-export CFLAGS="$BASE_FLAGS $ARCH_FLAGS ${EXTRA_FLAGS:-}"
-export CXXFLAGS="$CFLAGS"
-export C_FLAGS="$CFLAGS"
-export CXX_FLAGS="$CFLAGS"
+### opt settings
+OPT_WASM="-msimd128 -mbulk-memory" # -matomics
 
-build_simple()
+OPT_x86_64="-m64 -march=x86-64-v2"
+OPT_aarch64="-mcpu=cortex-a53+crypto+crc"
+
+OPT_RELEASE="-D NDEBUG -g0"
+OPT_FLAGS="-mno-incremental-linker-compatible -w -Wdate-time $OPT_LEVEL -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections"
+
+### common functions
+
+make_res_dir()
 {
-	if [ "$#" -eq 0 ]
+	local ARCH=$1; shift
+
+	printf "%s %s" \
+					"-static --rtlib=compiler-rt --unwindlib=libunwind" \
+					"-resource-dir=F:/workshop/tools/compiler/musl/$ARCH/usr/lib/llvm$CLANG_VER/lib/clang/$CLANG_VER"
+}
+
+make_lib_ext()
+{
+	local TARGET=$1; shift
+
+	if [[ $TARGET == WIN ]]
 	then
-		cd $NAME/src
+		echo lib
 	else
-		cd $1
+		echo a
+	fi
+}
+
+make_lib_name()
+{
+	local NAME=$1; shift
+	local TARGET=$1; shift
+
+	local EXT=$(make_lib_ext $TARGET)
+
+	if [[ $TARGET == WIN ]]
+	then
+		echo $NAME.$EXT
+	else
+		echo lib$NAME.$EXT
+	fi
+}
+
+makeSHA()
+{
+	sha1sum | awk '{print $1}'
+}
+
+### clang
+
+do_clang_impl()
+{
+	local SPEC=$1; shift
+	local OUT_DIR=$1; shift
+	local NAME=$1; shift
+	local OPTIONS="$OPT_FLAGS $1"; shift
+
+	local ARCH=${SPEC#*_}
+	local TARGET=${SPEC%%_*}
+	local OPTS=$(eval "echo \$OPT_$ARCH")
+
+	if declare -F make_clang_options > /dev/null
+	then
+		OPTIONS="$OPTIONS $(make_clang_options $TARGET $ARCH)"
 	fi
 
-	if [ $IS_WIN -ne 0 ]
+	local DIR=$(mktemp -d)
+	local COMPILER=clang
+
+	case $TARGET in
+	WASM)
+		COMPILER=emcc
+
+		OUT_DIR=$OUT_DIR/wasm
+		OPTIONS="$OPTIONS $OPT_WASM"
+		;;
+
+	WIN)
+		OPTIONS="$OPTIONS $OPTS"
+		;;
+
+	LINUX)
+		OPTIONS="$OPTIONS $OPTS --target=$ARCH-alpine-linux-musl --sysroot=$LINUX_SYSROOT/$ARCH"
+		if [[ $ARCH == aarch64 ]]
+		then
+			OUT_DIR=$OUT_DIR/aarch64
+		fi
+		;;
+	esac
+
+	echo "$TARGET : $OPTIONS"
+	echo
+
+	for p in "$@"
+	do
+		$COMPILER $OPTIONS -c "$p" -o $DIR/$(printf %s "$p" | makeSHA).o &
+	done
+
+	for pid in $(jobs -p)
+	do
+		wait $pid
+	done
+
+	#find $DIR/*.o -exec sha1sum {} \;
+	#llvm-readobj --file-headers --sections $DIR/*.o > dump
+
+	local OUT=$OUT_DIR/$(make_lib_name $NAME $TARGET)
+	rm -f $OUT
+
+	if [[ $TARGET == WASM ]]
 	then
-		clang -fuse-ld=llvm-lib $CFLAGS -o $DST_LIB *.c
+		local AR=emar
 	else
-		$CC -fPIC $CFLAGS -c *.c
-		ar rcs $DST_LIB *.o
+		local AR=llvm-ar
 	fi
+
+	$AR rcsD $OUT $DIR/*.o
+	rm -rf $DIR
+}
+
+do_clang()
+{
+	local NAME=$1; shift
+	local OPTIONS=$1; shift
+
+	for p in $TO_BUILD
+	do
+		if [[ -v DISABLE_LTO ]]
+		then
+			do_clang_impl $p $LIB_DIR $NAME "$OPTIONS $OPT_RELEASE" "$@" &
+		else
+			do_clang_impl $p $LIB_DIR/debug $NAME "$OPTIONS" "$@" &
+			do_clang_impl $p $LIB_DIR/release $NAME "$OPTIONS $OPT_RELEASE -flto" "$@" &
+		fi
+	done
+
+	wait
+}
+
+### cmake
+do_cmake_impl()
+{
+	local SPEC=$1; shift
+	local SRC=$1; shift
+	local OUT_DIR=$1; shift
+	local NAME=$1; shift
+	local OPTIONS="$1 $OPT_FLAGS"; shift
+
+	local ARCH=${SPEC#*_}
+	local TARGET=${SPEC%%_*}
+	local OPTS=$(eval "echo \$OPT_$ARCH")
+
+	local EXTRA_OPTS=()
+
+	local DIR
+	if [[ -v BUILD_TEMP_DIR ]]
+	then
+		DIR=$(realpath -m $BUILD_TEMP_DIR)
+		rm -rf $DIR
+	else
+		DIR=$(mktemp -d)
+		trap "rm -rf $DIR" EXIT
+	fi
+
+	case $TARGET in
+	WASM)
+		CMAKE="emcmake cmake"
+
+		OUT_DIR=$OUT_DIR/wasm
+		OPTIONS="$OPTIONS $OPTS"
+		;;
+
+	WIN)
+		CMAKE=cmake
+		OPTIONS="$OPTIONS $OPTS"
+
+		EXTRA_OPTS+=("-D CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded")
+		;;
+
+	LINUX)
+		local R=$LINUX_SYSROOT/$ARCH
+		local T=--target=$ARCH-alpine-linux-musl
+
+		CMAKE="cmake -D CMAKE_SYSTEM_NAME=Linux -DCMAKE_LINKER=lld -DCMAKE_SYSTEM_PROCESSOR=$ARCH"
+
+		OPTIONS="$OPTIONS $OPTS"
+		OPTIONS="$OPTIONS $T -stdlib=libc++ --sysroot=$R"
+
+		local P=$(make_res_dir $ARCH)
+
+		EXTRA_OPTS+=("-D CMAKE_EXE_LINKER_FLAGS=$P")
+		EXTRA_OPTS+=("-D CMAKE_SHARED_LINKER_FLAGS=$P")
+
+		EXTRA_OPTS+=("-D CMAKE_ASM_FLAGS_RELEASE=$T")
+
+		if [[ "$ARCH" == "aarch64" ]]
+		then
+			OUT_DIR=$OUT_DIR/aarch64
+		fi
+		;;
+	esac
+
+	OPTIONS="$OPTIONS -ffile-prefix-map=$(cygpath -w $DIR)=."
+
+	echo "$TARGET : $OPTIONS"
+	echo
+
+	$CMAKE \
+		-S $SRC \
+		-B $DIR \
+		\
+		-G Ninja \
+		\
+		-D CMAKE_BUILD_TYPE=Release \
+		-D CMAKE_C_FLAGS_RELEASE="$OPTIONS" \
+		-D CMAKE_CXX_FLAGS_RELEASE="$OPTIONS" \
+		\
+		"$@" \
+		\
+		-D CMAKE_TRY_COMPILE_CONFIGURATION=Release \
+		-D CMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+		\
+		"${EXTRA_OPTS[@]}"
+
+	ninja -C $DIR
+	NAME=$DIR/$(make_lib_name $NAME $TARGET)
+
+	if declare -F make_postprocess
+	then
+		make_postprocess $DIR $NAME $TARGET
+	fi
+
+	cp $NAME $OUT_DIR
+}
+
+do_cmake()
+{
+	local SRC=$1; shift
+	local NAME=$1; shift
+
+	for p in $TO_BUILD
+	do
+		if [[ -v DISABLE_LTO ]]
+		then
+			do_cmake_impl $p $SRC $LIB_DIR $NAME "$OPT_RELEASE" "$@" &
+		else
+			do_cmake_impl $p $SRC $LIB_DIR/debug $NAME "" "$@" &
+			do_cmake_impl $p $SRC $LIB_DIR/release $NAME "$OPT_RELEASE -flto" "$@" &
+		fi
+	done
+
+	wait
 }

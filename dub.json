@@ -8,6 +8,22 @@
 	"environments-linux": {
 		"CC": "clang -fuse-ld=lld -w"
 	},
+	"importPaths": [
+		"source",
+		"deps/import_c"
+	],
+	"dflags": [
+		"-P-I$PACKAGE_DIR/deps/include"
+	],
+	"lflags-windows": [
+		"/LIBPATH:$PACKAGE_DIR/deps/lib"
+	],
+	"lflags-linux-x86_64": [
+		"-L$PACKAGE_DIR/deps/lib"
+	],
+	"lflags-linux-aarch64": [
+		"-L$PACKAGE_DIR/deps/lib/aarch64"
+	],
 	"subPackages": [
 		{
 			"name": "curl",
@@ -15,24 +31,12 @@
 			"libs": [
 				"curl-impersonate"
 			],
-			"cImportPaths": [
-				"$PACKAGE_DIR/deps/curl-impersonate/include"
-			],
-			"lflags-windows": [
-				"/LIBPATH:$PACKAGE_DIR/deps/curl-impersonate"
-			],
 			"libs-windows": [
 				"bcrypt",
 				"crypt32",
 				"wldap32",
 				"normaliz",
 				"iphlpapi"
-			],
-			"lflags-linux-aarch64": [
-				"-L$PACKAGE_DIR/deps/curl-impersonate/aarch64"
-			],
-			"lflags-linux-x86_64": [
-				"-L$PACKAGE_DIR/deps/curl-impersonate"
 			],
 			"libs-linux": [
 				"c++",
@@ -51,14 +55,8 @@
 		{
 			"name": "sqlite",
 			"description": "SQLite binding",
-			"cImportPaths": [
-				"$PACKAGE_DIR/deps/sqlite/src"
-			],
-			"libs-windows": [
-				"$PACKAGE_DIR/deps/sqlite/sqlite"
-			],
-			"lflags-linux": [
-				"$PACKAGE_DIR/deps/sqlite/libsqlite_$ARCH.a"
+			"libs": [
+				"sqlite"
 			],
 			"sourcePaths": [
 				"utile-sqlite"
@@ -73,14 +71,8 @@
 		{
 			"name": "zip",
 			"description": "Miniz binding",
-			"cImportPaths": [
-				"$PACKAGE_DIR/deps/miniz/src"
-			],
-			"libs-windows": [
-				"$PACKAGE_DIR/deps/miniz/miniz"
-			],
-			"lflags-linux": [
-				"$PACKAGE_DIR/deps/miniz/libminiz_$ARCH.a"
+			"libs": [
+				"miniz"
 			],
 			"sourcePaths": [
 				"utile-zip"
@@ -95,14 +87,8 @@
 		{
 			"name": "web",
 			"description": "MicroHTTPD binding",
-			"cImportPaths": [
-				"$PACKAGE_DIR/deps/microhttpd/include"
-			],
-			"libs-windows": [
-				"$PACKAGE_DIR/deps/microhttpd/microhttpd"
-			],
-			"lflags-linux": [
-				"$PACKAGE_DIR/deps/microhttpd/libmicrohttpd_$ARCH.a"
+			"libs": [
+				"microhttpd"
 			],
 			"sourcePaths": [
 				"utile-web"
