@@ -2,7 +2,6 @@
 set -euo pipefail; trap 'echo "$0 at line $LINENO: exit code is $?" >&2' ERR
 
 OPT_SPEED=
-DISABLE_LTO=
 NAME=curl-impersonate
 
 make_postprocess()
@@ -15,7 +14,7 @@ make_postprocess()
 
 	if [[ $TARGET == WIN ]] # we already have zlib
 	then
-		ZLIB_NAME=zlib\*
+		ZLIB_NAME=zs.lib
 	else
 		ZLIB_NAME=libz.\*
 	fi
@@ -35,7 +34,7 @@ make_postprocess()
 			cp deps/src/curl/include/curl/*.h $INCLUDE_DIR/curl
 		fi
 
-		find $LIBS_DIR -maxdepth 1 -name "$ZLIB_NAME" -delete
+		find $LIBS_DIR -maxdepth 1 -type f -name "$ZLIB_NAME" -delete
 
 		llvm-ar -M <<- EOF
 			CREATE $OUT_NAME

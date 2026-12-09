@@ -1,8 +1,6 @@
 #!/bin/bash
 set -euo pipefail; trap 'echo "$0 at line $LINENO: exit code is $?" >&2' ERR
 
-DISABLE_LTO=
-
 source compiler
 
 if [[ ! -d sqlite ]]
