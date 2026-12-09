@@ -13,9 +13,9 @@ The URL must serve the complete replacement executable and a `Last-Modified` HTT
 
 | Response | Result |
 | --- | --- |
-| `304 Not Modified` | No update is applied. |
+| `304 Not Modified` | No update is applied, regardless of `Last-Modified`. |
 | `200` with the same `Last-Modified` time | No update is applied. |
-| `200` with a different `Last-Modified` time | Download, verify, and install the replacement. |
+| `200` with a different `Last-Modified` time | Download, verify, and install the nonempty replacement. |
 
 The download is written next to the current executable as `<executable>.tmp`. On POSIX, its mode is copied from the current executable. It is then started in verification mode: the new process sends a HEAD request to the same URL and succeeds only when the server's `Last-Modified` matches its own file timestamp. After verification, the temporary file replaces the executable; on Windows the old file is first renamed to `<executable>.old`.
 

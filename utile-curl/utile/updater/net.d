@@ -2,6 +2,7 @@ module utile.updater.net;
 
 import std.datetime, std.process, std.stdio;
 import utile, utile.curl, utile.net.headers, utile.updater.helpers;
+import utile.net.codes : Code;
 
 import utile.updater;
 
@@ -40,16 +41,6 @@ final:
 
 	UpdaterHelpers _helpers;
 private:
-	static srTime(Job j)
-	{
-		if (auto p = HeaderNormalized.lastModified in j.responseHeaders)
-		{
-			return parseHttpDate(*p);
-		}
-
-		throwError!`missing %s header in response`(Header.lastModified);
-	}
-
 	void createRequest()
 	{
 		auto e = _req.create(_url);
@@ -83,17 +74,28 @@ private:
 
 		try
 		{
-			auto date = srTime(e);
-			auto data = e.code == 304 ? null : e.data;
-
-			if (date == _helpers.dateModified)
+			if (e.code == Code.notModified)
 			{
 				_state = State.ok;
 			}
 			else
 			{
-				doUpdate(data, date);
-				_state = State.updated;
+				e.code == Code.ok || throwError!`unexpected update response code: %d`(e.code);
+
+				auto p = HeaderNormalized.lastModified in e.responseHeaders;
+				p || throwError!`missing %s header in response`(Header.lastModified);
+
+				auto date = parseHttpDate(*p);
+
+				if (date == _helpers.dateModified)
+				{
+					_state = State.ok;
+				}
+				else
+				{
+					doUpdate(e.data, date);
+					_state = State.updated;
+				}
 			}
 
 			delay = checkDelay;

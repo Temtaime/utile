@@ -33,6 +33,7 @@ final class UpdaterHelpers
 
 	void unpack(in ubyte[] data, SysTime srTime)
 	{
+		data.length || throwError!`downloaded update is empty`;
 		data.toFile(tmp);
 		tmp.setTimes(srTime, srTime);
 
