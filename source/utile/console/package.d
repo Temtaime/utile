@@ -63,7 +63,11 @@ nothrow:
 		}
 		else
 		{
-			fprintf(_stream, "\x1B[39;49;%u;%um", shift(_fg, 30, 90), shift(_bg, 40, 100));
+			version (Emscripten) {}
+			else
+			{
+				fprintf(_stream, "\x1B[39;49;%u;%um", shift(_fg, 30, 90), shift(_bg, 40, 100));
+			}
 		}
 	}
 
@@ -80,7 +84,11 @@ nothrow:
 		}
 		else
 		{
-			fputs("\x1B[39;49m\x1B[K", _stream);
+			version (Emscripten) {}
+			else
+			{
+				fputs("\x1B[39;49m\x1B[K", _stream);
+			}
 		}
 	}
 
