@@ -15,9 +15,6 @@
 	"dflags": [
 		"-P-I$PACKAGE_DIR/deps/include"
 	],
-	"dflags-linux": [
-		"-static"
-	],
 	"lflags-windows": [
 		"/LIBPATH:$PACKAGE_DIR/deps/lib"
 	],
