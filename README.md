@@ -33,7 +33,7 @@ The `utile` package re-exports its main modules through `import utile;`.
 | `utile.except` | Exception and error-reporting helpers. |
 | `utile.io` | I/O helpers. |
 | `utile.log` | Logger interfaces, console logger, and sub-loggers. |
-| `utile.mem` | Memory and memory-mapped file helpers. |
+| `utile.mem` | Memory and memory-mapped file helpers; `Bytes` is mutable `ubyte[]`, while `Blob` is `const(ubyte)[]` for read-only access to bytes. |
 | `utile.misc` | General-purpose utility functions. |
 | `utile.net` | IP address conversion, MTU validation, select-set support, HTTP headers, and response codes. |
 | `utile.string` | String helpers. |
@@ -94,6 +94,14 @@ ZIP archive access over miniz.
 | --- | --- |
 | `utile.miniz` | `Zip` archive reader/writer. |
 
+### `utile:zstd`
+
+Zstandard compression and decompression.
+
+| Module | Contents |
+| --- | --- |
+| `utile.zstd` | `Zstd.compress` and `Zstd.decompress` for byte arrays. |
+
 ### `utile:web`
 
 MicroHTTPD-based HTTP server.
@@ -122,12 +130,14 @@ Executable Dub test subpackage. It exercises the root package and all optional s
 
 ## Native Dependencies and Platforms
 
-The repository includes sources, headers, build scripts, and prebuilt native libraries in `deps/`. Native subpackages use the bundled copies of curl-impersonate, SQLite, miniz, and MicroHTTPD.
+The repository includes sources, headers, build scripts, and prebuilt native libraries in `deps/`. Native subpackages use the bundled copies of curl-impersonate, SQLite, miniz, Zstandard, and MicroHTTPD.
 
 Prebuilt dependencies are available for:
 
 - Linux musl on x86_64 and aarch64.
 - Windows on x86_64.
+
+Zstandard is also available as a WebAssembly library in `deps/lib/wasm`. The `wasm32` linker flags add that directory to the library search path; they do not configure a WebAssembly compiler, runtime, or target.
 
 The root `utile` package does not require these static libraries. Add only the subpackages whose native functionality your application uses.
 
@@ -137,3 +147,4 @@ The root `utile` package does not require these static libraries. Add only the s
 - [MicroHTTPD](https://www.gnu.org/software/libmicrohttpd/)
 - [miniz](https://github.com/richgel999/miniz)
 - [SQLite](https://www.sqlite.org/)
+- [Zstandard](https://github.com/facebook/zstd)

@@ -1,5 +1,8 @@
 module utile.time;
-import core.time, std.datetime.stopwatch, utile;
+
+import core.time;
+import std.datetime.stopwatch;
+import utile;
 
 public import utile.time.conv;
 public import utile.time.meter;

@@ -1,7 +1,8 @@
 module utile.tun.linux;
 
-import std.string, std.process, std.conv, utile, core.stdc.errno, utile.tun, utile.net;
-import core.sys.posix.time;
+import std.string, std.process, std.conv;
+import utile, utile.tun, utile.net;
+import core.stdc.errno, core.sys.posix.time;
 
 version (linux)
 {
@@ -53,7 +54,7 @@ final class LinuxTunDevice : TunDevice
 		_s = s;
 	}
 
-	void write(const(ubyte)[] data)
+	void write(Blob data)
 	{
 		log.dbg!`writing %u bytes`(data.length);
 
@@ -63,7 +64,7 @@ final class LinuxTunDevice : TunDevice
 		}
 	}
 
-	ubyte[] read()
+	Bytes read()
 	{
 		version (linux)
 		{

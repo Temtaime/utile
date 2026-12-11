@@ -1,6 +1,10 @@
 module utile.mem;
 
-import std, core.memory;
+import std;
+import core.memory;
+
+alias Bytes = ubyte[];
+alias Blob = const(ubyte)[];
 
 private enum Pred(T) = is(T == class) || isPointer!T;
 

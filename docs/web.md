@@ -56,7 +56,7 @@ final class UploadHandler : WebHandler
         super(conn);
     }
 
-    override void onReceive(in ubyte[] chunk)
+    override void onReceive(Blob chunk)
     {
         _received += chunk.length;
     }

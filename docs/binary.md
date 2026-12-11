@@ -58,7 +58,7 @@ import utile.binary;
 
 struct Packet
 {
-    @(ArrayLength!ushort) ubyte[] payload;
+    @(ArrayLength!ushort) Bytes payload;
     @ToTheEnd ushort[] trailer;
 }
 
@@ -168,7 +168,7 @@ struct Bmp
     uint colorsUsed;
     uint colorsImportant;
 
-    @ArrayLength!(a => a.that.pixelsLength) ubyte[] pixels;
+    @ArrayLength!(a => a.that.pixelsLength) Bytes pixels;
 }
 
 // First 14 bytes for the linked example:

@@ -1,6 +1,7 @@
 module utile.range.set;
 
-import std, utile.binary, utile.range.data;
+import std;
+import utile.binary, utile.range.data;
 
 struct RangeSet
 {

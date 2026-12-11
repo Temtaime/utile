@@ -1,6 +1,7 @@
 module utile.web.handler;
 
-import std.datetime, std.string, std.socket, utile, utile.web;
+import std.datetime, std.string, std.socket;
+import utile, utile.web;
 
 import utile_microhttpd;
 
@@ -14,7 +15,7 @@ abstract class WebHandler
 	abstract void onResponse();
 
 	// used for receiving request body
-	void onReceive(in ubyte[] chunk)
+	void onReceive(Blob chunk)
 	{
 	}
 

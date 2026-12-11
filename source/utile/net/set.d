@@ -1,6 +1,8 @@
 module utile.net.set;
 
-import std.datetime, std.algorithm, core.sys.posix.sys.select, core.sys.windows.winsock2, core.stdc.errno, utile.except;
+import std.datetime, std.algorithm;
+import core.sys.posix.sys.select, core.sys.windows.winsock2, core.stdc.errno;
+import utile.except;
 
 enum OpIndex
 {

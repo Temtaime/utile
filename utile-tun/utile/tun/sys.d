@@ -7,7 +7,7 @@ enum TUN_DEVICE = `/dev/net/tun`;
 import core.stdc.errno, core.sys.posix.poll;
 
 import utile.except;
-import utile.tun : VNET_HEADER_SIZE;
+import utile.tun;
 
 import utile_tun;
 
@@ -83,32 +83,32 @@ void createTun(int fd, string name, bool udp)
 		ifru_flags = IFF_TUN | IFF_NO_PI | IFF_VNET_HDR;
 	}
 
-	ioctl(fd, _TUNSETIFF, &e) >= 0 || throwError!`failed to create TUN device with name %s`(name);
+	ioctl(fd, TUNSETIFF, &e) >= 0 || throwError!`failed to create TUN device with name %s`(name);
 
 	{
 		uint vnetHdrSize = VNET_HEADER_SIZE;
 
-		ioctl(fd, _TUNSETVNETHDRSZ, &vnetHdrSize) >= 0 || throwError!`failed to set VNET header size`;
+		ioctl(fd, TUNSETVNETHDRSZ, &vnetHdrSize) >= 0 || throwError!`failed to set VNET header size`;
 	}
 
 	{
-		uint flags = _TUN_F_CSUM | _TUN_F_TSO_ECN; // enable checksum and ECN support for TSO
+		uint flags = TUN_F_CSUM | TUN_F_TSO_ECN; // enable checksum and ECN support for TSO
 
 		// Enable TSO4 and TSO6 offloading
-		flags |= _TUN_F_TSO4 | _TUN_F_TSO6;
+		flags |= TUN_F_TSO4 | TUN_F_TSO6;
 
 		if (udp)
 		{
-			flags |= _TUN_F_USO4 | _TUN_F_USO6;
+			flags |= TUN_F_USO4 | TUN_F_USO6;
 		}
 
-		ioctl(fd, _TUNSETOFFLOAD, flags) >= 0 || throwError!`failed to enable offload features, error %d`(errno);
+		ioctl(fd, TUNSETOFFLOAD, flags) >= 0 || throwError!`failed to enable offload features, error %d`(errno);
 	}
 }
 
 void configureTun(string name, uint ip, uint mask, ushort mtu)
 {
-	int sock = socket(_AF_INET, SOCK_DGRAM, 0);
+	int sock = socket(AF_INET, SOCK_DGRAM, 0);
 	sock >= 0 || throwError!`failed to create socket for TUN configuration`;
 
 	scope (exit)
@@ -125,12 +125,12 @@ void configureTun(string name, uint ip, uint mask, ushort mtu)
 		doIoctl(sock, SIOCSIFMTU, &e);
 
 		// IPv4 address
-		*cast(sockaddr_in*)&ifru_addr = sockaddr_in(_AF_INET, 0, in_addr(ip));
+		*cast(sockaddr_in*)&ifru_addr = sockaddr_in(AF_INET, 0, in_addr(ip));
 
 		doIoctl(sock, SIOCSIFADDR, &e);
 
 		// Netmask
-		*cast(sockaddr_in*)&ifru_netmask = sockaddr_in(_AF_INET, 0, in_addr(mask));
+		*cast(sockaddr_in*)&ifru_netmask = sockaddr_in(AF_INET, 0, in_addr(mask));
 
 		doIoctl(sock, SIOCSIFNETMASK, &e);
 

@@ -1,5 +1,8 @@
 module utile.miniz;
-import std, utile.except, utile_miniz;
+
+import std;
+import utile.except, utile.mem;
+import utile_miniz;
 
 final class Zip
 {
@@ -51,7 +54,7 @@ final class Zip
 		}
 	}
 
-	ubyte[] get(string name)
+	Bytes get(string name)
 	{
 		auto idx = mz_zip_reader_locate_file(&_zip, name.toStringz, null, 0);
 		idx >= 0 || throwError(lastError);

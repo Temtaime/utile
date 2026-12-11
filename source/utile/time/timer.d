@@ -1,6 +1,7 @@
 module utile.time.timer;
 
-import std.datetime, utile.time.meter;
+import std.datetime;
+import utile.time.meter;
 
 struct Timer
 {

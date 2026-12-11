@@ -1,4 +1,5 @@
-import core.stdc.stdio, utile, utile.console, utile.log.base;
+import core.stdc.stdio;
+import utile, utile.console, utile.log.base;
 
 unittest
 {

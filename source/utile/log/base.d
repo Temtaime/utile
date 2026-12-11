@@ -1,6 +1,8 @@
 module utile.log.base;
 
-import core.stdc.stdio, std.format, std.exception, std.conv, utile.console;
+import core.stdc.stdio;
+import std.format, std.exception, std.conv;
+import utile.console;
 import utile.log.sub;
 
 enum LogLevel

@@ -1,5 +1,8 @@
 module utile.curl;
-import std, core.atomic, core.sync.event, core.sync.mutex, core.thread, core.time, core.memory, utile;
+
+import std;
+import core.atomic, core.sync.event, core.sync.mutex, core.thread, core.time, core.memory;
+import utile;
 
 import utile_curl;
 

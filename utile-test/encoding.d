@@ -1,4 +1,5 @@
-import std.string, utile.encoding;
+import std.string;
+import utile.encoding;
 
 unittest
 {

@@ -1,7 +1,10 @@
 module utile.curl.base;
 
-import utile.curl, utile_curl;
-import std, core.atomic, core.sync.event, core.sync.mutex, core.thread, core.time, core.memory, utile;
+import utile.curl;
+import utile_curl;
+import std;
+import core.atomic, core.sync.event, core.sync.mutex, core.thread, core.time, core.memory;
+import utile;
 
 import std : min, max;
 

@@ -1,6 +1,7 @@
 module utile.web;
 
-import std.datetime, std.string, std.functional, utile, utile.net, utile.net.headers;
+import std.datetime, std.string, std.functional;
+import utile, utile.net, utile.net.headers;
 import utile_microhttpd;
 
 public import utile.web.handler;
@@ -16,7 +17,7 @@ final class WebServer
 			null, null,
 			&createResponse, this.toVoid,
 			MHD_OPTION_CONNECTION_TIMEOUT, connectionTimeout.toSecs,
-			MHD_OPTION_APP_FD_SETSIZE, _FD_SETSIZE,
+			MHD_OPTION_APP_FD_SETSIZE, FD_SETSIZE,
 			MHD_OPTION_NOTIFY_COMPLETED, &completeRequest, this.toVoid,
 			MHD_OPTION_END
 		);

@@ -1,6 +1,7 @@
 module utile.log.sub;
 
-import std.array, std.exception, std.format, utile.log;
+import std.array, std.exception, std.format;
+import utile.log;
 import utile.log.base;
 
 final class SubLogger : LoggerBase

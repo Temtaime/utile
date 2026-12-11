@@ -1,7 +1,9 @@
 module utile.net;
 
 import core.thread;
-import std, utile, core.memory, core.sys.posix.arpa.inet;
+import std;
+import utile;
+import core.memory, core.sys.posix.arpa.inet;
 
 public import utile.net.set;
 

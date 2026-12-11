@@ -1,11 +1,13 @@
 module utile.updater.helpers;
 
-import std, utile, utile.updater;
+import std;
+import utile, utile.updater;
 
 enum OLD_SUFFIX = `.old`;
 enum TMP_SUFFIX = `.tmp`;
 
-import core.thread, core.sys.posix.sys.stat, utile.time;
+import core.thread, core.sys.posix.sys.stat;
+import utile.time;
 
 package:
 
@@ -31,7 +33,7 @@ final class UpdaterHelpers
 		}
 	}
 
-	void unpack(in ubyte[] data, SysTime srTime)
+	void unpack(Blob data, SysTime srTime)
 	{
 		data.length || throwError!`downloaded update is empty`;
 		data.toFile(tmp);

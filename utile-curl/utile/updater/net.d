@@ -1,6 +1,7 @@
 module utile.updater.net;
 
-import core.thread, std.datetime, std.process, std.stdio;
+import core.thread;
+import std.datetime, std.process, std.stdio;
 import utile, utile.curl, utile.net.headers, utile.updater.helpers;
 import utile.net.codes : Code;
 

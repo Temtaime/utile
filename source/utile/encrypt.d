@@ -1,5 +1,6 @@
 module utile.encrypt;
 import std;
+import utile.mem;
 
 struct RC4
 {
@@ -8,7 +9,7 @@ struct RC4
 		this(key.representation);
 	}
 
-	this(const(ubyte)[] key)
+	this(Blob key)
 	{
 		foreach (i, ref v; _S)
 			v = cast(ubyte)i;
@@ -22,7 +23,7 @@ struct RC4
 		}
 	}
 
-	void process(ubyte[] data)
+	void process(Bytes data)
 	{
 		uint j;
 		ubyte[N] S = _S;

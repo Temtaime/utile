@@ -1,5 +1,7 @@
 module utile.db.sqlite;
-import std, utile.except, utile.db, utile.misc;
+
+import std;
+import utile.except, utile.db, utile.misc;
 
 import utile_sqlite;
 
@@ -157,7 +159,7 @@ private:
 					{
 						v = sqlite3_column_text(stmt, i)[0 .. dataLen(i)].as!char.idup;
 					}
-					else static if (is(T == Blob))
+					else static if (is(T : Blob))
 					{
 						v = sqlite3_column_blob(stmt, i)[0 .. dataLen(i)].toByte.dup;
 					}
@@ -238,7 +240,7 @@ private:
 		{
 			return sqlite3_bind_text(stmt, idx, v.ptr ? v.ptr : cast(char*)&z, cast(uint)v.length, SQLITE_TRANSIENT);
 		}
-		else static if (is(T == Blob))
+		else static if (is(T : Blob))
 		{
 			return sqlite3_bind_blob64(stmt, idx, v.ptr ? v.ptr : &z, v.length, SQLITE_TRANSIENT);
 		}

@@ -81,10 +81,10 @@ Set `onWrite` to consume response chunks without accumulating them in `job.data`
 auto job = requests.create(`https://example.com/upload`);
 job.method(Method.put);
 job.header(Header.contentType, `application/octet-stream`);
-job.upload(cast(const(ubyte)[])`payload`);
+job.upload(cast(Blob)`payload`);
 
-ubyte[] response;
-job.onWrite = (Job _, ubyte[] chunk)
+Bytes response;
+job.onWrite = (Job _, Bytes chunk)
 {
     response ~= chunk;
     return cast(uint)chunk.length;

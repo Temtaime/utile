@@ -1,6 +1,8 @@
 module utile.encoding;
 
-import std, std.windows.charset, core.stdc.errno, utile.misc, utile.except, utile.encoding.iconv;
+import std, std.windows.charset;
+import core.stdc.errno;
+import utile.misc, utile.except, utile.encoding.iconv;
 
 static immutable string[ushort] encodingsTable = [
 	437: `IBM437`,

@@ -1,6 +1,8 @@
 module utile.encoding.iconv;
 
-import std, core.stdc.errno, utile.except;
+import std;
+import core.stdc.errno;
+import utile.except;
 
 version (Windows)
 {
@@ -9,16 +11,16 @@ else:
 
 string convert(string s, string from, string to)
 {
-	auto cd = mixin(PREFIX ~ `iconv_open(to.toStringz, from.toStringz)`);
+	auto cd = iconv_open(to.toStringz, from.toStringz);
 
-	if (cd == size_t.max)
+	if (cd == cast(iconv_t)-1)
 	{
 		throwError!`iconv does not support %s -> %s`(from, to);
 	}
 
 	scope (exit)
 	{
-		mixin(PREFIX ~ `iconv_close(cd);`);
+		iconv_close(cd);
 	}
 
 	auto src = s.ptr;
@@ -32,7 +34,7 @@ string convert(string s, string from, string to)
 		auto dst = tmp.ptr;
 		size_t _out = tmp.length;
 
-		size_t res = mixin(PREFIX ~ `iconv(cd, cast(char**)&src, &_in, &dst, &_out)`);
+		size_t res = iconv(cd, cast(char**)&src, &_in, &dst, &_out);
 
 		if (res == size_t.max && errno != E2BIG)
 		{
@@ -45,26 +47,10 @@ string convert(string s, string from, string to)
 	return r;
 }
 
-alias iconv_t = size_t;
-
-version (Emscripten)
-{
-	enum string PREFIX = null;
-}
-else
-{
-	enum string PREFIX = `lib`;
-}
+alias iconv_t = void*;
 
 extern (C):
 
-mixin(`
-iconv_t `
-		~ PREFIX ~ `iconv_open(const(char)*, const(char)*);
-
-size_t `
-		~ PREFIX ~ `iconv(iconv_t, char**, size_t*, char**, size_t*);
-
-int `
-		~ PREFIX ~ `iconv_close(iconv_t);
-`);
+iconv_t iconv_open(const(char)*, const(char)*);
+size_t iconv(iconv_t, char**, size_t*, char**, size_t*);
+int iconv_close(iconv_t);

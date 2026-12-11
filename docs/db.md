@@ -34,7 +34,7 @@ The connection caches prepared statements by SQL text and releases them when the
 
 ## Parameterized Queries
 
-`query` binds each argument to a positional `?` placeholder. It supports integral and floating-point types, `string`, and `Blob` (`const(ubyte)[]`). A pointer to a supported value binds the pointed-to value; a null pointer binds SQL `NULL`.
+`query` binds each argument to a positional `?` placeholder. It supports integral and floating-point types, `string`, and byte arrays including `Blob` (`const(ubyte)[]`) and `Bytes` (`ubyte[]`). A pointer to a supported value binds the pointed-to value; a null pointer binds SQL `NULL`.
 
 For statements that return no rows, `query` returns an object with the inserted row ID and the number of affected rows:
 

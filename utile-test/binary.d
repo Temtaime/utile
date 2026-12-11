@@ -1,6 +1,7 @@
-import std, utile, utile.binary.helpers, utile.curl;
+import std;
+import utile, utile.binary.helpers, utile.curl;
 
-void ensureResult(T)(in T value, const(ubyte)[] data)
+void ensureResult(T)(in T value, Blob data)
 {
 	const res = value.serializeMem;
 	assert(res == data, res.to!string);
@@ -28,7 +29,7 @@ unittest
 	a.b.k = 12;
 	a.b.s = `hello`;
 
-	const(ubyte)[] data = [
+	Blob data = [
 		12, 0, 0, 0, // a.b.k
 		104, 101, 108, 108, 111, 0, // a.b.s
 		10, // a.v
@@ -49,7 +50,7 @@ unittest
 	ensureResult(present, [1, 7]);
 
 	auto absent = OptionalData(false, 7);
-	const(ubyte)[] absentData = [0];
+	Blob absentData = [0];
 	assert(absent.serializeMem == absentData);
 	assert(absentData.deserializeMem!OptionalData == OptionalData(false, 0));
 }
@@ -58,12 +59,12 @@ unittest
 {
 	static struct S
 	{
-		@ZeroTerminated const(ubyte)[] str;
+		@ZeroTerminated Blob str;
 		wstring wstr;
 
 		@(ArrayLength!(_ => 6), ZeroTerminated) string st;
 		@(ArrayLength!(_ => 6), ZeroTerminated) string st2;
-		@(ArrayLength!(_ => 4), ZeroTerminated) ubyte[] st3;
+		@(ArrayLength!(_ => 4), ZeroTerminated) Bytes st3;
 
 		@ArrayLength!(_ => 6) string st4;
 		@ToTheEnd string st5;
@@ -78,7 +79,7 @@ unittest
 	s.st4 = "\0qwert";
 	s.st5 = "\0a";
 
-	const(ubyte)[] data = [
+	Blob data = [
 		1, 2, 3, 0, // str
 		49, 0, 50, 0, 51, 0, 52, 0, 0, 0, // wstr
 		97, 98, 99, 0, 0, 0, // st
@@ -103,7 +104,7 @@ unittest
 	s.a = 10;
 	s.d = `hello`w;
 
-	const(ubyte)[] data = [
+	Blob data = [
 		10, // a
 		104, 0, 101, 0, 108, 0, 108, 0, 111, 0, // d
 	];
@@ -121,7 +122,7 @@ unittest
 	S s;
 	s.d = `hello`w;
 
-	const(ubyte)[] data = [
+	Blob data = [
 		104, 0, 101, 0, 108, 0, 108, 0, 111, 0, 0, 0, // d
 	];
 
@@ -240,7 +241,7 @@ unittest
 
 	static assert(fieldsToProcess!Test == [`y`, `u`, `s`, `c`, `d`, `e`, `r`, `rt`, `q`]);
 
-	const(ubyte)[] data = [
+	Blob data = [
 		12, 0, 0, 0, // y
 		11, 0, 0, 0, 0, 0, 0, 0, // a
 		4, 0, 0, 0, // S.k
@@ -283,7 +284,7 @@ unittest
 	A a;
 	a.aa = [1: 4];
 
-	const(ubyte)[] data = [
+	Blob data = [
 		1, 0, // aa.length
 		1, 4, // aa
 	];
@@ -319,7 +320,7 @@ unittest
 		uint colorsUsed;
 		uint colorsImportant;
 
-		@ArrayLength!(a => a.that.pixelsLength) ubyte[] pixels;
+		@ArrayLength!(a => a.that.pixelsLength) Bytes pixels;
 	}
 
 	scope req = new Requests(logger);

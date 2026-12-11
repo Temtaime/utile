@@ -1,5 +1,7 @@
 module utile.binary.helpers;
-import std.meta, std.traits, std.array, std.range, std.traits, utile.binary.attrs;
+
+import std.meta, std.traits, std.array, std.range;
+import utile.binary.attrs;
 
 template isDataSimple(T)
 {

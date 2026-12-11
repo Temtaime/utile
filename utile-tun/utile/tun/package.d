@@ -1,5 +1,8 @@
 module utile.tun;
-import std, utile, core.stdc.errno;
+
+import std;
+import utile;
+import core.stdc.errno;
 
 public import utile.tun.linux;
 
@@ -20,7 +23,7 @@ struct TunSettings
 
 interface TunDevice
 {
-	ubyte[] read();
+	Bytes read();
 	void write(Blob data);
 
 	void configure(TunSettings s);

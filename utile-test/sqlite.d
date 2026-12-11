@@ -1,4 +1,5 @@
-import std, utile, utile.db.sqlite;
+import std;
+import utile, utile.db.sqlite;
 
 unittest
 {
@@ -23,11 +24,17 @@ unittest
 	scope db = new SQLite;
 
 	{
-		Blob arr = [1, 2, 3];
+		Bytes arr = [1, 2, 3];
 
-		auto res = db.queryOne!Blob(`select ?;`, arr);
+		auto res = db.queryOne!Bytes(`select ?;`, arr);
 
 		assert(res == arr);
+		res[0] = 4;
+		assert(arr[0] == 1);
+		Blob readonlyData = arr;
+		immutable(Bytes) immutableData = [1, 2, 3];
+		assert(db.queryOne!(typeof(readonlyData[]))(`select ?;`, readonlyData) == arr);
+		assert(db.queryOne!Bytes(`select ?;`, immutableData) == arr);
 	}
 
 	{

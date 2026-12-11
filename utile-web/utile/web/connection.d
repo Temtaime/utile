@@ -1,11 +1,12 @@
 module utile.web.connection;
 
-import std.string, utile, utile.web;
+import std.string;
+import utile, utile.web;
 import std.socket : Address, InternetAddress, Internet6Address, parseAddress, sockaddr_in, sockaddr_in6, AF_INET;
 
 import utile_microhttpd;
 
-alias WriteFunc = int delegate(ulong pos, ubyte[] chunk);
+alias WriteFunc = int delegate(ulong pos, Bytes chunk);
 
 final class WebConnection
 {
@@ -27,7 +28,7 @@ final class WebConnection
 		gcRetain(ctx, true);
 
 		auto response = MHD_create_response_from_callback(
-			_MHD_SIZE_UNKNOWN,
+			MHD_SIZE_UNKNOWN,
 			chunkSize,
 			&cbReader,
 			ctx,

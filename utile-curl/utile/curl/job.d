@@ -1,7 +1,10 @@
 module utile.curl.job;
 
-import utile.curl, utile_curl;
-import std, core.atomic, core.sync.event, core.sync.mutex, core.thread, core.time, core.memory, utile;
+import utile.curl;
+import utile_curl;
+import std;
+import core.atomic, core.sync.event, core.sync.mutex, core.thread, core.time, core.memory;
+import utile;
 
 import std : min, max;
 
@@ -110,8 +113,8 @@ final class Job : JobBase
 		_paused = false;
 	}
 
-	uint delegate(Job, ubyte[] data) onRead;
-	uint delegate(Job, ubyte[] data) onWrite;
+	uint delegate(Job, Bytes data) onRead;
+	uint delegate(Job, Bytes data) onWrite;
 
 	bool delegate(Job) onHeaders;
 	void delegate(Job) onComplete;

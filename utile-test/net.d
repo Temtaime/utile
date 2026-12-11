@@ -1,4 +1,5 @@
-import std, utile.log, utile.net, utile.curl, utile.web, utile.net.headers;
+import std;
+import utile, utile.curl, utile.web, utile.net.headers;
 
 enum PORT = 23_769;
 

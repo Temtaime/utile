@@ -1,6 +1,11 @@
 ###
 source config
 
+LIB_DIR=$(realpath lib)
+INCLUDE_DIR=$(realpath include)
+
+cd sources
+
 ### options
 
 if [[ -v OPT_SPEED ]]
@@ -15,8 +20,11 @@ fi
 CLANG_VER=22
 LINUX_SYSROOT="F:/workshop/tools/compiler/musl"
 
+OPT_LINUX="-stdlib=libc++"
+
 ### opt settings
-OPT_WASM="-msimd128 -mbulk-memory" # -matomics
+
+OPT_WASM="-msimd128 -mbulk-memory -mrelaxed-simd -sSUPPORT_LONGJMP=wasm" # -matomics
 
 OPT_x86_64="-m64 -march=x86-64-v2"
 OPT_aarch64="-mcpu=cortex-a53+crypto+crc"
@@ -25,6 +33,26 @@ OPT_RELEASE="-D NDEBUG -g0"
 OPT_FLAGS="-mno-incremental-linker-compatible -w -Wdate-time $OPT_LEVEL -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections"
 
 ### common functions
+
+download_source()
+{
+	local REPO=$1; shift
+	local REF=$1; shift
+	local DEST=$1; shift
+	local DIR=$(mktemp -d)
+
+	wget -qO- https://api.github.com/repos/$REPO/tarball/$REF | tar xz --strip-components=1 -C $DIR
+	mv $DIR $DEST
+}
+
+download_release()
+{
+	local REPO=$1; shift
+	local DEST=$1; shift
+	local TAG=$(wget -qO- https://api.github.com/repos/$REPO/releases/latest | jq -er .tag_name)
+
+	download_source $REPO $TAG $DEST
+}
 
 make_res_dir()
 {
@@ -67,6 +95,16 @@ makeSHA()
 	sha1sum | awk '{print $1}'
 }
 
+wait_jobs()
+{
+	local p
+
+	for p in $@
+	do
+		wait $p
+	done
+}
+
 ### clang
 
 do_clang_impl()
@@ -78,14 +116,19 @@ do_clang_impl()
 
 	local ARCH=${SPEC#*_}
 	local TARGET=${SPEC%%_*}
-	local OPTS=$(eval "echo \$OPT_$ARCH")
+
+	local OPT_VAR=OPT_$ARCH
+	local OPTS=${!OPT_VAR}
 
 	if declare -F make_clang_options > /dev/null
 	then
 		OPTIONS="$OPTIONS $(make_clang_options $TARGET $ARCH)"
 	fi
 
+	OPTIONS="$OPTIONS $OPTS"
+
 	local DIR=$(mktemp -d)
+	trap "rm -rf $DIR" EXIT
 	local COMPILER=clang
 
 	case $TARGET in
@@ -93,15 +136,10 @@ do_clang_impl()
 		COMPILER=emcc
 
 		OUT_DIR=$OUT_DIR/wasm
-		OPTIONS="$OPTIONS $OPT_WASM"
-		;;
-
-	WIN)
-		OPTIONS="$OPTIONS $OPTS"
 		;;
 
 	LINUX)
-		OPTIONS="$OPTIONS $OPTS --target=$ARCH-alpine-linux-musl --sysroot=$LINUX_SYSROOT/$ARCH"
+		OPTIONS="$OPTIONS $OPT_LINUX --target=$ARCH-alpine-linux-musl --sysroot=$LINUX_SYSROOT/$ARCH"
 		if [[ $ARCH == aarch64 ]]
 		then
 			OUT_DIR=$OUT_DIR/aarch64
@@ -112,19 +150,19 @@ do_clang_impl()
 	echo "$TARGET : $OPTIONS"
 	echo
 
+	local PIDS=()
 	for p in "$@"
 	do
 		$COMPILER $OPTIONS -c "$p" -o $DIR/$(printf %s "$p" | makeSHA).o &
+		PIDS+=($!)
 	done
 
-	for pid in $(jobs -p)
-	do
-		wait $pid
-	done
+	wait_jobs ${PIDS[@]}
 
 	#find $DIR/*.o -exec sha1sum {} \;
 	#llvm-readobj --file-headers --sections $DIR/*.o > dump
 
+	mkdir -p $OUT_DIR
 	local OUT=$OUT_DIR/$(make_lib_name $NAME $TARGET)
 	rm -f $OUT
 
@@ -136,13 +174,13 @@ do_clang_impl()
 	fi
 
 	$AR rcsD $OUT $DIR/*.o
-	rm -rf $DIR
 }
 
 do_clang()
 {
 	local NAME=$1; shift
 	local OPTIONS=$1; shift
+	local PIDS=()
 
 	for p in $TO_BUILD
 	do
@@ -151,11 +189,15 @@ do_clang()
 			do_clang_impl $p $LIB_DIR $NAME "$OPTIONS $OPT_RELEASE" "$@" &
 		else
 			do_clang_impl $p $LIB_DIR/debug $NAME "$OPTIONS" "$@" &
+			PIDS+=($!)
+
 			do_clang_impl $p $LIB_DIR/release $NAME "$OPTIONS $OPT_RELEASE -flto" "$@" &
 		fi
+
+		PIDS+=($!)
 	done
 
-	wait
+	wait_jobs ${PIDS[@]}
 }
 
 ### cmake
@@ -169,14 +211,18 @@ do_cmake_impl()
 
 	local ARCH=${SPEC#*_}
 	local TARGET=${SPEC%%_*}
-	local OPTS=$(eval "echo \$OPT_$ARCH")
+
+	local OPT_VAR=OPT_$ARCH
+	local OPTS=${!OPT_VAR}
+
+	OPTIONS="$OPTIONS $OPTS"
 
 	local EXTRA_OPTS=()
 
 	local DIR
-	if [[ -v BUILD_TEMP_DIR ]]
+	if [[ -n $BUILD_DEBUG_DIR ]]
 	then
-		DIR=$(realpath -m $BUILD_TEMP_DIR)
+		DIR=$(realpath -m $BUILD_DEBUG_DIR/$NAME/$SPEC/$(basename $OUT_DIR))
 		rm -rf $DIR
 	else
 		DIR=$(mktemp -d)
@@ -188,13 +234,10 @@ do_cmake_impl()
 		CMAKE="emcmake cmake"
 
 		OUT_DIR=$OUT_DIR/wasm
-		OPTIONS="$OPTIONS $OPTS"
 		;;
 
 	WIN)
 		CMAKE=cmake
-		OPTIONS="$OPTIONS $OPTS"
-
 		EXTRA_OPTS+=("-D CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded")
 		;;
 
@@ -204,8 +247,7 @@ do_cmake_impl()
 
 		CMAKE="cmake -D CMAKE_SYSTEM_NAME=Linux -DCMAKE_LINKER=lld -DCMAKE_SYSTEM_PROCESSOR=$ARCH"
 
-		OPTIONS="$OPTIONS $OPTS"
-		OPTIONS="$OPTIONS $T -stdlib=libc++ --sysroot=$R"
+		OPTIONS="$OPTIONS $T $OPT_LINUX --sysroot=$R"
 
 		local P=$(make_res_dir $ARCH)
 
@@ -246,11 +288,12 @@ do_cmake_impl()
 	ninja -C $DIR
 	NAME=$DIR/$(make_lib_name $NAME $TARGET)
 
-	if declare -F make_postprocess
+	if declare -F make_postprocess > /dev/null
 	then
-		make_postprocess $DIR $NAME $TARGET
+		make_postprocess "$DIR" "$NAME" "$TARGET" "$OUT_DIR"
 	fi
 
+	mkdir -p $OUT_DIR
 	cp $NAME $OUT_DIR
 }
 
@@ -258,6 +301,7 @@ do_cmake()
 {
 	local SRC=$1; shift
 	local NAME=$1; shift
+	local PIDS=()
 
 	for p in $TO_BUILD
 	do
@@ -266,9 +310,13 @@ do_cmake()
 			do_cmake_impl $p $SRC $LIB_DIR $NAME "$OPT_RELEASE" "$@" &
 		else
 			do_cmake_impl $p $SRC $LIB_DIR/debug $NAME "" "$@" &
+			PIDS+=($!)
+
 			do_cmake_impl $p $SRC $LIB_DIR/release $NAME "$OPT_RELEASE -flto" "$@" &
 		fi
+
+		PIDS+=($!)
 	done
 
-	wait
+	wait_jobs ${PIDS[@]}
 }

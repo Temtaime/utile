@@ -1,6 +1,9 @@
 module utile.log;
 
-import std.datetime, std.conv, std.range, std.string, std.algorithm, std.exception, core.stdc.stdio, utile.console;
+import std;
+import core.stdc.stdio;
+import core.stdc.stdio : stdout;
+import utile.console;
 import utile.log.base;
 
 public import utile.log.sub;

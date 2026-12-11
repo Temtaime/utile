@@ -1,6 +1,7 @@
 module utile.db.sqlite.blob;
 
-import std.string, utile.except;
+import std.string;
+import utile.except, utile.mem;
 
 import utile_sqlite;
 
@@ -21,7 +22,7 @@ struct SQLiteBlob
 		check(sqlite3_blob_reopen(_blob, rowId), `reopen`);
 	}
 
-	ubyte[] read(uint size, int offset = 0)
+	Bytes read(uint size, int offset = 0)
 	{
 		auto data = new ubyte[size];
 		read(data, offset);

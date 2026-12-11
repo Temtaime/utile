@@ -1,6 +1,7 @@
 module utile.updater.impl;
 
-import std, utile, utile.curl, utile.updater.helpers;
+import std;
+import utile, utile.curl, utile.updater.helpers;
 
 import utile.updater, utile.updater.net;
 

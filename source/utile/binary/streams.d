@@ -1,5 +1,7 @@
 module utile.binary.streams;
-import std.traits, std.stdio, std.mmfile, utile.binary, utile.misc, utile.except;
+
+import std.traits, std.stdio, std.mmfile;
+import utile.binary, utile.misc, utile.except, utile.mem;
 
 struct MemoryStream
 {
@@ -9,7 +11,7 @@ struct MemoryStream
 		_end = _p + data.length;
 	}
 
-	bool read(ubyte[] v)
+	bool read(Bytes v)
 	{
 		if (length < v.length)
 			return false;
@@ -20,7 +22,7 @@ struct MemoryStream
 		return true;
 	}
 
-	bool read(ref ubyte[] v, size_t len)
+	bool read(ref Bytes v, size_t len)
 	{
 		if (length < len)
 		{
@@ -55,7 +57,7 @@ struct MemoryStream
 		return true;
 	}
 
-	bool write(in ubyte[] v)
+	bool write(in Bytes v)
 	{
 		if (length < v.length)
 			return false;
@@ -92,7 +94,7 @@ private:
 
 struct AppendStream
 {
-	bool write(in ubyte[] v)
+	bool write(in Bytes v)
 	{
 		data ~= v;
 		return true;
@@ -106,12 +108,12 @@ struct AppendStream
 
 	const length() => 0;
 
-	ubyte[] data;
+	Bytes data;
 }
 
 struct LengthCalcStream
 {
-	bool write(in ubyte[] v)
+	bool write(in Bytes v)
 	{
 		_written += v.length;
 		return true;
@@ -135,9 +137,9 @@ struct FileStream
 		_f = &f;
 	}
 
-	bool read(ubyte[] v) => _f.rawRead(v).length == v.length;
+	bool read(Bytes v) => _f.rawRead(v).length == v.length;
 
-	bool read(ref ubyte[] v, size_t len) // FIXME ?
+	bool read(ref Bytes v, size_t len) // FIXME ?
 	{
 		v = new ubyte[len];
 		return read(v);
@@ -165,7 +167,7 @@ struct FileStream
 		return true;
 	}
 
-	bool write(in ubyte[] v)
+	bool write(in Bytes v)
 	{
 		_f.rawWrite(v);
 		return true;

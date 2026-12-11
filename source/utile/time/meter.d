@@ -1,6 +1,8 @@
 module utile.time.meter;
 
-import core.time, std.format, utile.log, utile.time;
+import core.time;
+import std.format;
+import utile.log, utile.time;
 
 struct TimeMeter
 {

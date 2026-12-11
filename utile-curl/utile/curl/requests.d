@@ -1,10 +1,12 @@
 module utile.curl.requests;
 
-import core.atomic, core.sync.event, core.sync.mutex, core.thread, core.time, core.memory, utile, utile.net;
+import core.atomic, core.sync.event, core.sync.mutex, core.thread, core.time, core.memory;
+import utile, utile.net;
 
 import std.string;
 
-import utile.curl, utile_curl;
+import utile.curl;
+import utile_curl;
 
 final class Requests
 {

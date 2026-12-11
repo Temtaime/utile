@@ -1,5 +1,7 @@
 module utile.binary;
-import std, std.typetuple, utile.misc, utile.except, utile.binary.helpers;
+
+import std, std.typetuple;
+import utile.misc, utile.except, utile.mem, utile.binary.helpers;
 
 public import utile.binary.attrs, utile.binary.streams;
 
@@ -52,7 +54,7 @@ else
 	}
 }
 
-ubyte[] serializeMem(T)(in T value, string file = __FILE__, uint line = __LINE__)
+Bytes serializeMem(T)(in T value, string file = __FILE__, uint line = __LINE__)
 {
 	return Serializer!AppendStream()
 		.write(value, true, file, line)
@@ -382,7 +384,7 @@ private:
 						}
 						else
 						{
-							ubyte[] arr;
+							Bytes arr;
 
 							static if (isRest)
 							{

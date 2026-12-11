@@ -15,6 +15,9 @@
 	"dflags": [
 		"-P-I$PACKAGE_DIR/deps/include"
 	],
+	"dflags-linux": [
+		"-static"
+	],
 	"lflags-windows": [
 		"/LIBPATH:$PACKAGE_DIR/deps/lib"
 	],
@@ -23,6 +26,9 @@
 	],
 	"lflags-linux-aarch64": [
 		"-L$PACKAGE_DIR/deps/lib/aarch64"
+	],
+	"lflags-wasm32": [
+		"-L$PACKAGE_DIR/deps/lib/wasm"
 	],
 	"subPackages": [
 		{
@@ -85,6 +91,22 @@
 			}
 		},
 		{
+			"name": "zstd",
+			"description": "Zstandard binding",
+			"libs": [
+				"zstd"
+			],
+			"sourcePaths": [
+				"utile-zstd"
+			],
+			"importPaths": [
+				"utile-zstd"
+			],
+			"dependencies": {
+				"utile": "*"
+			}
+		},
+		{
 			"name": "web",
 			"description": "MicroHTTPD binding",
 			"libs": [
@@ -117,11 +139,13 @@
 			"name": "test",
 			"description": "Test suite for all subpackages",
 			"targetType": "executable",
+			"targetPath": "bin/$ARCH",
 			"dependencies": {
 				"utile": "*",
 				"utile:curl": "*",
 				"utile:sqlite": "*",
 				"utile:zip": "*",
+				"utile:zstd": "*",
 				"utile:web": "*",
 				"utile:tun": "*"
 			},
@@ -130,9 +154,6 @@
 			],
 			"importPaths": [
 				"utile-test"
-			],
-			"libs-linux": [
-				"iconv"
 			]
 		}
 	]

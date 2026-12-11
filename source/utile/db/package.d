@@ -1,7 +1,9 @@
 module utile.db;
-import std, utile.except;
 
-alias Blob = const(ubyte)[];
+import std;
+import utile.except;
+
+public import utile.mem : Blob;
 
 abstract class Db
 {

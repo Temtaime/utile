@@ -1,6 +1,7 @@
 module utile.updater;
 
-import std.datetime, std.process, utile, utile.curl;
+import std.datetime, std.process;
+import utile, utile.curl;
 
 import utile.updater.impl;
 import utile.updater.verify;

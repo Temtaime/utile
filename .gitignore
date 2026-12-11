@@ -1,9 +1,15 @@
+# build directories and dependencies
 /.dub/
-/dub.selections.json
-/*.pdb
+/bin/
+/deps/sources/
+
+# build artifacts
 /*.exe
+/*.pdb
+/libutile*.a
 /utile*.lib
 
+# local files
 .obsidian/
-
-/deps/sources/
+/build-tests.sh
+/dub.selections.json

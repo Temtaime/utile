@@ -1,6 +1,7 @@
 module utile.db.mysql;
-import std.conv, std.meta, std.array, std.string, std.traits, std.typecons,
-	std.exception, std.algorithm, utile.except, utile.db, utile.db.mysql.binding;
+
+import std;
+import utile.except, utile.db, utile.db.mysql.binding;
 
 version (Utile_Mysql):
 
