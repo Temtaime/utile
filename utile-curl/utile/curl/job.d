@@ -149,7 +149,7 @@ package:
 		logger = new SubLogger(parent, format!`%x`(this.toVoid));
 		logger.info!`created: %s`(url);
 
-		_meter = AppTimeMeter.init;
+		_meter = TimeMeter.init;
 	}
 
 	void complete(CURLcode c)
@@ -227,7 +227,7 @@ private:
 		return path.length ? path[0] : null;
 	}
 
-	AppTimeMeter _meter;
+	TimeMeter _meter;
 
 	curl_slist* _headers;
 }

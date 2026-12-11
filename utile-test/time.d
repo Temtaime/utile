@@ -86,6 +86,8 @@ unittest
 
 unittest
 {
+	auto t = TimeMeter(`test %u`, 123);
+
 	assert(toHttpDate(SysTime(DateTime(2025, 1, 1, 0, 0, 0), UTC())) == `Wed, 01 Jan 2025 00:00:00 GMT`);
 	assert(toHttpDate(SysTime(DateTime(2025, 1, 3, 0, 0, 0), UTC())) == `Fri, 03 Jan 2025 00:00:00 GMT`);
 	assert(toHttpDate(SysTime(DateTime(2025, 1, 4, 0, 0, 0), UTC())) == `Sat, 04 Jan 2025 00:00:00 GMT`);

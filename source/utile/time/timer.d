@@ -1,8 +1,8 @@
 module utile.time.timer;
 
-import std.datetime, utile.time.app;
+import std.datetime, utile.time.meter;
 
-struct AppTimer
+struct Timer
 {
 	@disable this();
 
@@ -10,10 +10,10 @@ nothrow:
 	this(Duration delay)
 	{
 		_delay = delay;
-		reset;
+		_meter = TimeMeter.init;
 	}
 
-	bool peek() => appTime.now >= _fire;
+	bool peek() => _meter.elapsed >= _delay;
 
 	bool isFired()
 	{
@@ -28,11 +28,11 @@ nothrow:
 
 	void reset()
 	{
-		_fire = appTime.now + _delay;
+		_meter.reset;
 	}
 
 private:
-	MonoTime _fire;
+	TimeMeter _meter;
 	Duration _delay;
 }
 
@@ -47,7 +47,7 @@ struct TimerFunc
 			_func = func;
 			_once = once;
 
-			_tm = AppTimer(delay);
+			_tm = Timer(delay);
 		}
 
 		void stop()
@@ -74,6 +74,6 @@ struct TimerFunc
 
 private:
 	void delegate() _func;
-	AppTimer _tm;
+	Timer _tm;
 	bool _once;
 }

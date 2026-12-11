@@ -1,26 +1,46 @@
 module utile.time.meter;
 
-import std.datetime.stopwatch, std.format, utile.log, utile.time;
+import core.time, std.format, utile.log, utile.time;
 
 struct TimeMeter
 {
-	this(A...)(string msg, in A args)
+	static init() nothrow => TimeMeter(MonoTime.currTime);
+
+	this(MonoTime start) nothrow
 	{
-		static if (args.length)
+		_start = start;
+	}
+
+	this(A...)(string fmt, A args)
+	{
+		static if (A.length)
 		{
-			msg = format(msg, args);
+			_msg = format(fmt, args);
+		}
+		else
+		{
+			_msg = fmt;
 		}
 
-		_msg = msg;
-		_sw = StopWatch(AutoStart.yes);
+		_start = MonoTime.currTime;
+	}
+
+	auto elapsed() nothrow => MonoTime.currTime - _start;
+
+	void reset() nothrow
+	{
+		_start = MonoTime.currTime;
 	}
 
 	~this()
 	{
-		logger.msg!`%s : %u ms`(_msg, _sw.peek.toMsecs);
+		if (_msg)
+		{
+			logger.msg!`%s : %u ms`(_msg, elapsed.toMsecs);
+		}
 	}
 
 private:
 	string _msg;
-	StopWatch _sw;
+	MonoTime _start;
 }

@@ -1,4 +1,4 @@
-import std, utile.log, utile.net, utile.curl, utile.web, utile.time.app, utile.net.headers;
+import std, utile.log, utile.net, utile.curl, utile.web, utile.net.headers;
 
 enum PORT = 23_769;
 
@@ -46,7 +46,7 @@ unittest
 	e.cookies(aa);
 	e.header(`X-Forwarded-For`, `1.1.1.1`);
 
-	for (scope ts = new ThreeSet; !e.done; appTime.update)
+	for (scope ts = new ThreeSet; !e.done;)
 	{
 		ts.reset;
 

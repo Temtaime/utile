@@ -1,6 +1,6 @@
 module utile.updater.net;
 
-import std.datetime, std.process, std.stdio;
+import core.thread, std.datetime, std.process, std.stdio;
 import utile, utile.curl, utile.net.headers, utile.updater.helpers;
 import utile.net.codes : Code;
 
@@ -36,7 +36,14 @@ protected:
 	void doUpdate(Blob, SysTime);
 
 final:
-	void loop() => timerLoop(&loopImpl);
+	void loop()
+	{
+		while (loopImpl)
+		{
+			Thread.sleep(10.msecs);
+		}
+	}
+
 	State state() const @property => _state;
 
 	UpdaterHelpers _helpers;
@@ -113,7 +120,7 @@ private:
 		_req.wait;
 		_req.run;
 
-		return _state != State.none;
+		return _state == State.none;
 	}
 
 	string _url;
