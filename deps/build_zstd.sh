@@ -3,7 +3,7 @@ set -euo pipefail
 
 OPT_SPEED=
 
-source compiler
+source build-deps
 
 if [[ ! -d zstd ]]
 then

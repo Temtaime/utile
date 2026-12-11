@@ -3,7 +3,7 @@ set -euo pipefail; trap 'echo "$0 at line $LINENO: exit code is $?" >&2' ERR
 
 OPT_SPEED=
 
-source compiler
+source build-deps
 
 if [[ ! -d microhttpd ]]
 then

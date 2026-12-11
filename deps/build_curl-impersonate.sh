@@ -46,7 +46,7 @@ make_postprocess()
 	)
 }
 
-source compiler
+source build-deps
 
 if [[ ! -d $NAME ]]
 then

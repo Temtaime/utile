@@ -1,11 +1,3 @@
-###
-source config
-
-LIB_DIR=$(realpath lib)
-INCLUDE_DIR=$(realpath include)
-
-cd sources
-
 ### options
 
 if [[ -v OPT_SPEED ]]
@@ -54,13 +46,13 @@ download_release()
 	download_source $REPO $TAG $DEST
 }
 
-make_res_dir()
+make_link_flags()
 {
 	local ARCH=$1; shift
 
 	printf "%s %s" \
 					"-static --rtlib=compiler-rt --unwindlib=libunwind" \
-					"-resource-dir=F:/workshop/tools/compiler/musl/$ARCH/usr/lib/llvm$CLANG_VER/lib/clang/$CLANG_VER"
+					"-resource-dir=$LINUX_SYSROOT/$ARCH/usr/lib/llvm$CLANG_VER/lib/clang/$CLANG_VER"
 }
 
 make_lib_ext()
@@ -103,6 +95,30 @@ wait_jobs()
 	do
 		wait $p
 	done
+}
+
+### dub
+
+do_dub()
+{
+	local ARCH=$1; shift
+
+	local TARGET=$ARCH-alpine-linux-musl
+	local SYSROOT=$LINUX_SYSROOT/$ARCH
+
+	local FLAGS="-d -unittest --gcc=clang"
+
+	FLAGS="$FLAGS --Xcc=--target=$TARGET --Xcc=--sysroot=$SYSROOT"
+	FLAGS="$FLAGS --Xcc=-fuse-ld=lld --Xcc=-Wno-unused-command-line-argument"
+
+	local p
+	for p in $(make_link_flags $ARCH)
+	do
+		FLAGS="$FLAGS --Xcc=$p"
+	done
+
+	DFLAGS="$FLAGS" \
+		dub build "$@" -a $TARGET --compiler=ldc2 -b unittest -f
 }
 
 ### clang
@@ -249,7 +265,7 @@ do_cmake_impl()
 
 		OPTIONS="$OPTIONS $T $OPT_LINUX --sysroot=$R"
 
-		local P=$(make_res_dir $ARCH)
+		local P=$(make_link_flags $ARCH)
 
 		EXTRA_OPTS+=("-D CMAKE_EXE_LINKER_FLAGS=$P")
 		EXTRA_OPTS+=("-D CMAKE_SHARED_LINKER_FLAGS=$P")

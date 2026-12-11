@@ -1,0 +1,10 @@
+TO_BUILD="WIN_x86_64 LINUX_x86_64 LINUX_aarch64"
+
+DISABLE_LTO=
+BUILD_DEBUG_DIR=
+
+LIB_DIR=$(realpath lib)
+INCLUDE_DIR=$(realpath include)
+
+source build-common
+cd sources

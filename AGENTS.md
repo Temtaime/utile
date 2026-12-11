@@ -59,8 +59,9 @@ EXPORT_END(LIB_FLAG_B)
 - `deps/`: scripts, headers, sources, and prebuilt libraries for native dependencies. `3rd-party/` contains vendored dependency repositories.
 - `deps/sources/`: local dependency source trees; `deps/include/` and `deps/lib/` contain shared headers and platform-specific libraries. The SQLite script downloads its source archive when needed.
 - `deps/import_c/`: ImportC modules for the curl, SQLite, miniz, Zstandard, MicroHTTPD, and TUN subpackages.
+- `deps/build-deps` defines dependency build settings, enters `deps/sources`, and loads the helpers from `deps/build-common`.
 - `deps/build.sh` clears local source directories and runs the dependency build scripts.
-- `deps/build_miniz.sh` downloads the miniz release amalgamation and builds it with `deps/compiler`; the `utile:zip` package uses the resulting shared header and libraries.
+- `deps/build_miniz.sh` downloads the miniz release amalgamation and builds it with `deps/build-common`; the `utile:zip` package uses the resulting shared header and libraries.
 - `deps/build_zstd.sh` builds Zstandard for native platforms and WebAssembly; the `wasm32` linker flags add `deps/lib/wasm` to the library search path.
 - `deps/build_microhttpd.sh` builds MicroHTTPD for Windows x86-64 and Linux x86-64/ARM64 using `configure` and `make`.
 

@@ -13,7 +13,7 @@ string convert(string s, string from, string to)
 {
 	auto cd = iconv_open(to.toStringz, from.toStringz);
 
-	if (cd == cast(iconv_t)-1)
+	if (cd < 0)
 	{
 		throwError!`iconv does not support %s -> %s`(from, to);
 	}
@@ -47,7 +47,7 @@ string convert(string s, string from, string to)
 	return r;
 }
 
-alias iconv_t = void*;
+alias iconv_t = ptrdiff_t;
 
 extern (C):
 
